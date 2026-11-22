@@ -1,55 +1,22 @@
 import { Module } from '@nestjs/common';
+import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
-import { PostsModule } from './posts/posts.module';
-import { AuthModule } from './auth/auth.module';
-import { MongooseModule } from '@nestjs/mongoose';
-import { TagsModule } from './tags/tags.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { PaginationModule } from './common/pagination/pagination.module';
-import appConfig from './config/app.config';
-import databaseConfig from './config/database.config';
-import profileConfig from './config/profile.config';
-import jwtConfig from './config/jwt.config';
-import { JwtModule } from '@nestjs/jwt';
-import { AuthenticationGuard } from './auth/guards/authentication/authentication.guard';
-import { APP_GUARD } from '@nestjs/core';
-import environmentValidation from './config/enviroment.validation';
-import { AccessTokenGuard } from './auth/guards/access-token/access-token.guard';
 
-const ENV = process.env.NODE_ENV ?? 'develop';
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
 @Module({
   imports: [
-    UsersModule,
-    PostsModule,
-    AuthModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: !ENV ? 'env' : `.env.${ENV}`,
-      load: [appConfig, databaseConfig, profileConfig],
-      validationSchema: environmentValidation,
+    // Distributed tracing, auto-correlated logs, request/job metrics, error
+    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
+    // then run `npx @nestjs/observe link` to write your key pair into .env.
+    ObserveModule.forRoot({
+      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
+      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
+      serviceId: 'nestjs-template',
     }),
-    MongooseModule.forRootAsync({
-      useFactory: (configService: ConfigService) => ({
-        uri: configService.get('database.mongoDB.mongoUri'),
-        dbName: configService.get('database.mongoDB.mongoDbName'),
-      }),
-      inject: [ConfigService],
-    }),
-    TagsModule,
-    PaginationModule,
-    JwtModule.registerAsync(jwtConfig.asProvider()),
-    ConfigModule.forFeature(jwtConfig),
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    {
-      provide: APP_GUARD,
-      useClass: AuthenticationGuard,
-    },
-    AccessTokenGuard,
-  ],
+  providers: [AppService],
 })
 export class AppModule {}
