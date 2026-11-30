@@ -21,7 +21,6 @@ export class UsersController {
 
     @Post()
     createUser(@Body() createUserDto: CreateUserDto) {
-        console.log(createUserDto instanceof CreateUserDto);
         return this.usersService.create(createUserDto);
     }
 

@@ -24,6 +24,6 @@ export class PostsController {
 
     @Post()
     createPost(@Body() body: CreatePostDto) {
-        return `post created ${body.title} ${body.content} from controller`;
+        return this.postsService.createPost(body);
     }
 }

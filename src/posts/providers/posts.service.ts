@@ -1,11 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { UsersService } from '../../users/providers/users.service';
-
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Post } from './post.schema';
+import { CreatePostDto } from '../dtos/create-post.dto';
 @Injectable()
 export class PostsService {
-    constructor(private readonly usersService: UsersService) {}
-    getPosts() {
-        return 'posts';
+    constructor(
+        @InjectModel(Post.name) private postModel: Model<Post>,
+        private readonly usersService: UsersService
+    ) {}
+
+    async getPosts() {
+        return await this.postModel.find().populate('author').populate('tags').exec();
     }
 
     getPost(id: string) {
@@ -36,7 +43,8 @@ export class PostsService {
         ]
     }   
 
-    createPost(title: string, content: string) {
-        return `post created ${title} ${content}`;
+    async createPost(createPostDto: CreatePostDto) {
+        const post = new this.postModel(createPostDto);
+        return await post.save();
     }
 }

@@ -2,11 +2,15 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { CreateUserDto } from '../dtos/create-user.dto';
 import { UpdateUserDto } from '../dtos/update-user.dto';
 import { AuthService } from '../../auth/providers/auth.service';
-
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { User } from '../providers/user.schema';
 @Injectable()
 export class UsersService {
 
     constructor(
+        @InjectModel(User.name) private userModel: Model<User>,
+
         @Inject(forwardRef(() => AuthService))
         private readonly authService: AuthService
     ) {}
@@ -56,11 +60,9 @@ export class UsersService {
         return this.findAll().find((user) => user.username === username);
     }
 
-    create(createUserDto: CreateUserDto) {
-        return {
-            id: this.findAll().length + 1,
-            ...createUserDto,
-        };
+    async create(createUserDto: CreateUserDto) {
+        const user = new this.userModel(createUserDto);
+        return await user.save();
     }
 
     update(id: number, updateUserDto: UpdateUserDto) {

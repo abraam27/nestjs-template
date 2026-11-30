@@ -6,6 +6,9 @@ import { UsersModule } from './users/users.module';
 import { PostsModule } from './posts/posts.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthService } from './auth/providers/auth.service';
+import { MongooseModule } from '@nestjs/mongoose';
+import { TagsModule } from './tags/tags.module';
+import { TagsService } from './tags/providers/tags.service';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,11 +22,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'nestjs-template',
     }),
+    MongooseModule.forRoot(process.env.MONGODB_URI ?? 'mongodb://localhost:27017', {
+      dbName: 'nestjs-template',
+    }),
     UsersModule,
     PostsModule,
     AuthModule,
+    TagsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, AuthService],
+  providers: [AppService],
 })
 export class AppModule {}
